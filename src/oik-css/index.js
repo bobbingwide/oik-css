@@ -18,51 +18,66 @@ import { registerBlockType, createBlock } from '@wordpress/blocks';
 /**
  * Registers the oik-css/css block.
  */
-export default registerBlockType( 'oik-css/css',
-	{
+export default registerBlockType( 'oik-css/css', {
+	example: {
+		attributes: {
+			css: 'div.wp-block-oik-css-css { color: red;}',
+			text: __( 'This sentence will be very red.', 'oik-css' ),
+		},
+	},
 
-		example: {
-			attributes: {
-				css: 'div.wp-block-oik-css-css { color: red;}',
-				text: __( 'This sentence will be very red.', 'oik-css' ),
+	transforms: {
+		from: [
+			{
+				type: 'block',
+				blocks: [ 'oik-css/geshi' ],
+				transform( attributes ) {
+					return createBlock( 'oik-css/css', {
+						...attributes,
+						css: attributes.content,
+					} );
+				},
 			},
-		},
-
-		transforms: {
-			from: [
-				{
-					type: 'block',
-					blocks: ['oik-block/css'],
-					transform: function( attributes ) {
-						return createBlock( 'oik-css/css', {
-							css: attributes.css,
-							text: attributes.text
-						});
-					},
+			{
+				type: 'block',
+				blocks: [ 'oik-block/css' ],
+				transform( attributes ) {
+					return createBlock( 'oik-css/css', {
+						css: attributes.css,
+						text: attributes.text,
+					} );
 				},
-				{
-					type: 'block',
-					blocks: ['core/paragraph', 'core/code', 'core/preformatted'],
-					transform: function( attributes ) {
-						return createBlock( 'oik-css/css', {
-							css: attributes.content
-						});
-					},
+			},
+			{
+				type: 'block',
+				blocks: [ 'core/paragraph', 'core/code', 'core/preformatted' ],
+				transform( attributes ) {
+					return createBlock( 'oik-css/css', {
+						css: attributes.content,
+					} );
 				},
-			],
-
-		},
-
-
-
-		/**
-		 * @see ./edit.js
-		 */
-		edit: Edit,
-		/**
-		 * @see ./save.js
-		 */
-		save
-	}
-);
-
+			},
+		],
+		to: [
+			{
+				type: 'block',
+				blocks: [ 'oik-css/geshi' ],
+				transform( attributes ) {
+					return createBlock( 'oik-css/geshi', {
+						...attributes,
+						content: attributes.css,
+						lang: 'css',
+					} );
+				},
+			},
+		],
+	},
+	/**
+	 * @see ./edit.js
+	 */
+	edit: Edit,
+	/**
+	 * @see ./save.js
+	 */
+	save,
+} );
